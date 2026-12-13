@@ -1,25 +1,36 @@
 
+
 :root {
+    color-scheme: dark;
+
     --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --bg-color: #f4f6f8;
-    --card-bg: #ffffff;
-    --text-main: #2d3748;
-    --text-muted: #718096;
-    --border-color: #e2e8f0;
 
-    --primary: #3182ce;
-    --primary-hover: #2b6cb0;
-    --success-bg: #c6f6d5;
-    --success-text: #22543d;
-    --warning-bg: #feebc8;
-    --warning-text: #744210;
-    --danger-bg: #fed7d7;
-    --danger-text: #742a2a;
+    /* Dark theme colours */
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --surface-bg: #111827;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
 
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    /* Primary colours */
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+
+    /* Status colours */
+    --success-bg: #14532d;
+    --success-text: #86efac;
+    --warning-bg: #451a03;
+    --warning-text: #fdba74;
+    --danger-bg: #450a0a;
+    --danger-text: #fca5a5;
+
+    /* Shadows and borders */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
     --radius: 8px;
 }
+
 
 * {
     box-sizing: border-box;

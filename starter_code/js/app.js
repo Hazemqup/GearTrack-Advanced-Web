@@ -15,6 +15,14 @@ window.addEventListener("DOMContentLoaded", start);
 function start() {
     renderEquipmentList();
     renderActiveLoans();
+
+    // GT-101: Handle checkout cancellation
+    const cancelButton = document.getElementById('cancel-checkout');
+    cancelButton.addEventListener('click', closeCheckoutModal);
+
+    // GT-101: Handle checkout form submission
+    const checkoutForm = document.getElementById('checkout-form');
+    checkoutForm.addEventListener('submit', handleCheckout);
 }
 
 /**
@@ -56,6 +64,21 @@ async function renderEquipmentList() {
 
         // Assemble the card
         card.append(name, category, status);
+
+        // GT-101: Display Checkout button for available equipment
+        if (item.status === 'available') {
+            const checkoutButton = document.createElement('button');
+            checkoutButton.className = 'btn checkout-button';
+            checkoutButton.textContent = 'Checkout';
+            checkoutButton.type = 'button';
+
+            // Open the checkout modal when clicked
+            checkoutButton.addEventListener('click', () => {
+                openCheckoutModal(item.id);
+            });
+
+            card.appendChild(checkoutButton);
+        }
 
         return card;
     });
@@ -120,4 +143,78 @@ async function renderActiveLoans() {
 
     // Refresh the active loans display
     container.replaceChildren(...cards);
+}
+
+/**
+ * GT-101: Open the checkout modal for the selected equipment.
+ * @param {string} equipmentId - The selected equipment ID.
+ */
+function openCheckoutModal(equipmentId) {
+    const modal = document.getElementById('checkout-modal');
+    const form = document.getElementById('checkout-form');
+
+    // Clear any previous borrower information
+    form.reset();
+
+    // GT-101: Prevent selection of past return dates
+    const today = new Date();
+
+    const localDate = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000
+    ).toISOString().split('T')[0];
+
+    document.getElementById('return-date').min = localDate;
+
+    // Store the selected equipment ID
+    document.getElementById('equipment-id').value = equipmentId;
+
+    // Open the modal
+    modal.showModal();
+}
+
+/**
+ * GT-101: Close the checkout modal.
+ */
+function closeCheckoutModal() {
+    const modal = document.getElementById('checkout-modal');
+    modal.close();
+}
+
+/**
+ * GT-101: Process the checkout form and create a new loan.
+ * @param {Event} event - The form submission event.
+ */
+async function handleCheckout(event) {
+    // Prevent the default page reload
+    event.preventDefault();
+
+    // Collect borrower and equipment information
+    const loanData = {
+        equipmentId: document.getElementById('equipment-id').value,
+        borrowerName: document.getElementById('borrower-name').value.trim(),
+        borrowerEmail: document.getElementById('borrower-email').value.trim(),
+        dueDate: document.getElementById('return-date').value
+    };
+
+    // Validate borrower name
+    if (!loanData.borrowerName) {
+        alert('Please enter a borrower name.');
+        return;
+    }
+
+    try {
+        // Save the new loan through the data service
+        await dataService.saveLoan(loanData);
+
+        // Close the checkout modal
+        closeCheckoutModal();
+
+        // Refresh both panels without reloading the page
+        await renderEquipmentList();
+        await renderActiveLoans();
+
+    } catch (error) {
+        console.error('Checkout failed:', error);
+        alert('Unable to complete checkout. Please try again.');
+    }
 }

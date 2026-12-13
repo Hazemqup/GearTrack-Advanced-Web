@@ -101,21 +101,36 @@ export const dataService = {
      * @returns {Promise<Loan>} The newly created loan record.
      */
     async saveLoan(loanData) {
+        const equipment = await this.getEquipment();
         const loans = await this.getLoans();
+
+        // GT-101: Find the selected equipment
+        const item = equipment.find(e => e.id === loanData.equipmentId);
+
+        // Validate that the equipment exists
+        if (!item) {
+            throw new Error('Equipment not found.');
+        }
+
+        // Validate equipment availability
+        if (item.status !== 'available') {
+            throw new Error('Equipment is not available.');
+        }
+
+        // Create the new loan record
         const newLoan = {
             id: `LN-${Date.now().toString().slice(-4)}`,
             status: 'active',
             ...loanData
         };
-        loans.push(newLoan);
-        localStorage.setItem(STORAGE_KEYS.LOANS, JSON.stringify(loans));
 
-        const equipment = await this.getEquipment();
-        const item = equipment.find(e => e.id === loanData.equipmentId);
-        if (item) {
-            item.status = 'loaned';
-            localStorage.setItem(STORAGE_KEYS.EQUIPMENT, JSON.stringify(equipment));
-        }
+        // Add the loan and update equipment status
+        loans.push(newLoan);
+        item.status = 'loaned';
+
+        // Save updated records
+        localStorage.setItem(STORAGE_KEYS.LOANS, JSON.stringify(loans));
+        localStorage.setItem(STORAGE_KEYS.EQUIPMENT, JSON.stringify(equipment));
 
         return newLoan;
     }
