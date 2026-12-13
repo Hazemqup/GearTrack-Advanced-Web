@@ -9,7 +9,7 @@ This log records decisions made during the development of GearTrack.
 | --- | --- | --- |
 | D-001 | Use GitHub for version control | Accepted |
 | D-002 | Use safe DOM rendering to prevent XSS ([ADR-001](adr/ADR-001.md)) | Proposed |
-| D-003 | Use native HTML dialog for the checkout form modal ([ADR-002](adr/ADR-002.md)) | Proposed |
+| D-003 | Use native HTML dialog for the checkout form modal ([ADR-002](adr/ADR-002.md)) | Accepted |
 
 ## Development Notes
 
