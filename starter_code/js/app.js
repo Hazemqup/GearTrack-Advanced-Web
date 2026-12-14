@@ -12,7 +12,10 @@ window.addEventListener("DOMContentLoaded", start);
  * Render the equipment and loans.
  */
 
-function start() {
+async function start() {
+    // GT-102: Generate categories from equipment data
+    await populateCategoryFilter();
+
     renderEquipmentList();
     renderActiveLoans();
 
@@ -27,6 +30,29 @@ function start() {
     // GT-102: Listen for category filter changes
     const categoryFilter = document.getElementById('category-filter');
     categoryFilter.addEventListener('change', renderEquipmentList);
+}
+
+/**
+ * GT-102: Generate category options dynamically
+ * from the equipment data.
+ */
+async function populateCategoryFilter() {
+    const categoryFilter = document.getElementById('category-filter');
+    const items = await dataService.getEquipment();
+
+    // Extract unique equipment categories
+    const categories = [...new Set(
+        items.map(item => item.category)
+    )].sort();
+
+    // Create dropdown options using secure DOM rendering
+    categories.forEach(category => {
+        const option = document.createElement('option');
+        option.value = category;
+        option.textContent = category;
+
+        categoryFilter.appendChild(option);
+    });
 }
 
 /**
