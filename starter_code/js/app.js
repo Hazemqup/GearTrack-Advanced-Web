@@ -23,18 +23,45 @@ function start() {
     // GT-101: Handle checkout form submission
     const checkoutForm = document.getElementById('checkout-form');
     checkoutForm.addEventListener('submit', handleCheckout);
+
+    // GT-102: Listen for category filter changes
+    const categoryFilter = document.getElementById('category-filter');
+    categoryFilter.addEventListener('change', renderEquipmentList);
 }
 
 /**
  * Render the equipment list into the page.
- * This loads all equipment items from localStorage via dataService,
- * then creates HTML cards for each item.
+ * Loads equipment items through dataService,
+ * filters them by the selected category,
+ * and creates HTML cards for matching items.
  */
+
 async function renderEquipmentList() {
     const container = document.getElementById('equipment-list');
     const items = await dataService.getEquipment();
 
-    const cards = items.map(item => {
+    // GT-102: Get the selected equipment category
+    const selectedCategory = document.getElementById('category-filter').value;
+
+
+    // GT-102: Filter equipment by the selected category
+    const filteredItems = selectedCategory === 'all'
+        ? items
+        : items.filter(item => item.category === selectedCategory);
+
+    // GT-102: Display a message when no equipment matches
+    if (filteredItems.length === 0) {
+        const message = document.createElement('li');
+        message.className = 'empty-state';
+        message.textContent = 'No equipment found in this category.';
+
+        container.replaceChildren(message);
+        return;
+    }
+
+    const cards = filteredItems.map(item => {
+
+
 
         // Create the equipment card
         const card = document.createElement('li');
@@ -160,7 +187,7 @@ function openCheckoutModal(equipmentId) {
     const today = new Date();
 
     const localDate = new Date(
-    today.getTime() - today.getTimezoneOffset() * 60000
+        today.getTime() - today.getTimezoneOffset() * 60000
     ).toISOString().split('T')[0];
 
     document.getElementById('return-date').min = localDate;
@@ -179,6 +206,7 @@ function closeCheckoutModal() {
     const modal = document.getElementById('checkout-modal');
     modal.close();
 }
+
 
 /**
  * GT-101: Process the checkout form and create a new loan.
@@ -202,6 +230,18 @@ async function handleCheckout(event) {
         return;
     }
 
+    // GT-101: Prevent duplicate checkout submissions
+    const submitButton = event.currentTarget.querySelector(
+        'button[type="submit"]'
+    );
+
+    if (submitButton.disabled) {
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Processing...';
+
     try {
         // Save the new loan through the data service
         await dataService.saveLoan(loanData);
@@ -216,5 +256,12 @@ async function handleCheckout(event) {
     } catch (error) {
         console.error('Checkout failed:', error);
         alert('Unable to complete checkout. Please try again.');
+
+    } finally {
+        // Restore the button after processing
+        submitButton.disabled = false;
+        submitButton.textContent = 'Confirm Checkout';
     }
+
+
 }
