@@ -154,6 +154,15 @@ async function renderActiveLoans() {
     // GT-104: Display only active loans
     const loans = allLoans.filter(loan => loan.status === 'active');
 
+    // GT-105: Calculate the total number of overdue loans
+    const overdueCount = loans.filter(
+        loan => dataService.isOverdue(loan)
+    ).length;
+
+    // GT-105: Update the overdue summary counter
+    const overdueCounter = document.getElementById('overdue-counter');
+    overdueCounter.textContent = `Overdue Loans: ${overdueCount}`;
+
     const equipment = await dataService.getEquipment();
 
     if (loans.length === 0) {
@@ -172,6 +181,11 @@ async function renderActiveLoans() {
         const card = document.createElement('div');
         card.className = 'loan-card';
         card.dataset.loanId = loan.id;
+
+        // GT-105: Highlight overdue active loans
+        if (dataService.isOverdue(loan)) {
+            card.classList.add('overdue');
+        }
 
         // Equipment name
         const title = document.createElement('h4');
@@ -193,6 +207,15 @@ async function renderActiveLoans() {
         dueDateLabel.textContent = 'Due Date:';
 
         dueDate.append(dueDateLabel, ` ${loan.dueDate}`);
+
+        // GT-105: Display a textual overdue indicator
+        if (dataService.isOverdue(loan)) {
+            const overdueLabel = document.createElement('strong');
+            overdueLabel.className = 'overdue-label';
+            overdueLabel.textContent = ' — Overdue';
+
+            dueDate.appendChild(overdueLabel);
+        }
 
         // Add information to the card
         card.append(title, borrower, dueDate);

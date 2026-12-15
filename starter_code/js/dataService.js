@@ -189,4 +189,26 @@ export const dataService = {
 
         return loan;
     },
+
+    /**
+     * GT-105: Determine whether an active loan is overdue.
+     * @param {Loan} loan - The loan to evaluate.
+     * @returns {boolean} Whether the loan is overdue.
+     */
+    isOverdue(loan) {
+        // Exclude returned loans
+        if (loan.status !== 'active') {
+            return false;
+        }
+
+        // Get today's local calendar date
+        const today = new Date();
+
+        const localDate = new Date(
+            today.getTime() - today.getTimezoneOffset() * 60000
+        ).toISOString().split('T')[0];
+
+        // A loan is overdue only if its due date is before today
+        return loan.dueDate < localDate;
+    }
 };
