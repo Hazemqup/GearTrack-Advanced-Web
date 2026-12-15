@@ -147,7 +147,13 @@ async function renderEquipmentList() {
 
 async function renderActiveLoans() {
     const container = document.getElementById('active-loans-list');
-    const loans = await dataService.getLoans();
+
+    // GT-104: Retrieve all loan records
+    const allLoans = await dataService.getLoans();
+
+    // GT-104: Display only active loans
+    const loans = allLoans.filter(loan => loan.status === 'active');
+
     const equipment = await dataService.getEquipment();
 
     if (loans.length === 0) {
@@ -190,6 +196,20 @@ async function renderActiveLoans() {
 
         // Add information to the card
         card.append(title, borrower, dueDate);
+
+        // GT-104: Create the Mark Returned button
+        const returnButton = document.createElement('button');
+        returnButton.className = 'btn return-button';
+        returnButton.textContent = 'Mark Returned';
+        returnButton.type = 'button';
+
+        // GT-104: Handle equipment return
+        returnButton.addEventListener('click', () => {
+            handleReturn(loan.id, returnButton);
+        });
+
+        // Add the return button to the loan card
+        card.appendChild(returnButton);
 
         return card;
     });
@@ -290,4 +310,38 @@ async function handleCheckout(event) {
     }
 
 
+}
+
+/**
+ * GT-104: Process an equipment return.
+ * @param {string} loanId - The selected loan ID.
+ * @param {HTMLButtonElement} returnButton - The return button.
+ */
+async function handleReturn(loanId, returnButton) {
+
+    // Prevent duplicate return submissions
+    if (returnButton.disabled) {
+        return;
+    }
+
+    returnButton.disabled = true;
+    returnButton.textContent = 'Processing...';
+
+    try {
+        // Return equipment through the data service
+        await dataService.returnLoan(loanId);
+
+        // Refresh both panels without reloading the page
+        await renderEquipmentList();
+        await renderActiveLoans();
+
+    } catch (error) {
+        console.error('Return failed:', error);
+        alert('Unable to return equipment. Please try again.');
+
+    } finally {
+        // Restore the button after processing
+        returnButton.disabled = false;
+        returnButton.textContent = 'Mark Returned';
+    }
 }

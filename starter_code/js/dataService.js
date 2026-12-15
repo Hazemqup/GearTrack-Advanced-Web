@@ -133,5 +133,60 @@ export const dataService = {
         localStorage.setItem(STORAGE_KEYS.EQUIPMENT, JSON.stringify(equipment));
 
         return newLoan;
-    }
+    },
+
+    /**
+    * GT-104: Return equipment and update the associated loan.
+    * @param {string} loanId - The selected loan ID.
+    * @returns {Promise<Loan>} The updated loan record.
+    */
+    async returnLoan(loanId) {
+        const equipment = await this.getEquipment();
+        const loans = await this.getLoans();
+
+        // Find the selected loan
+        const loan = loans.find(l => l.id === loanId);
+
+        // Validate that the loan exists
+        if (!loan) {
+            throw new Error('Loan not found.');
+        }
+
+        // Prevent duplicate returns
+        if (loan.status !== 'active') {
+            throw new Error('Loan is not active.');
+        }
+
+        // Find the corresponding equipment
+        const item = equipment.find(
+            e => e.id === loan.equipmentId
+        );
+
+        // Validate that the equipment exists
+        if (!item) {
+            throw new Error('Equipment not found.');
+        }
+
+        // Validate the equipment status
+        if (item.status !== 'loaned') {
+            throw new Error('Equipment is not currently loaned.');
+        }
+
+        // Update the loan and equipment statuses
+        loan.status = 'returned';
+        item.status = 'available';
+
+        // Persist the updated records
+        localStorage.setItem(
+            STORAGE_KEYS.LOANS,
+            JSON.stringify(loans)
+        );
+
+        localStorage.setItem(
+            STORAGE_KEYS.EQUIPMENT,
+            JSON.stringify(equipment)
+        );
+
+        return loan;
+    },
 };

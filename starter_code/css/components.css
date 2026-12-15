@@ -243,3 +243,14 @@
     border-radius: var(--radius);
     list-style: none;
 }
+
+/* GT-104: Equipment Return Button */
+.return-button {
+    margin-top: 12px;
+    background-color: #15803d;
+    color: #ffffff;
+}
+
+.return-button:hover:not(:disabled) {
+    background-color: #166534;
+}
