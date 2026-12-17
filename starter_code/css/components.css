@@ -274,3 +274,61 @@
     color: var(--danger-text);
     font-weight: 700;
 }
+
+/* GT-107: Department Usage Statistics */
+.stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 1200px;
+    margin: 0 auto 24px;
+}
+
+/* GT-107: Summary Metric Cards */
+.stat-card {
+    padding: 20px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--primary);
+    border-radius: var(--radius);
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-card h2 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+/* GT-107: Overdue Metric Styling */
+.stat-overdue {
+    border-top-color: #ef4444;
+}
+
+.stat-overdue .stat-value {
+    color: var(--danger-text);
+}
+
+/* GT-107: Responsive Statistics Layout */
+@media (max-width: 767px) {
+    .stats-bar {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+    }
+}

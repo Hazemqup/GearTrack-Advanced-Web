@@ -19,6 +19,9 @@ async function start() {
     renderEquipmentList();
     renderActiveLoans();
 
+    // GT-107: Display initial department statistics
+    await renderStats();
+
     // GT-101: Handle checkout cancellation
     const cancelButton = document.getElementById('cancel-checkout');
     cancelButton.addEventListener('click', closeCheckoutModal);
@@ -30,6 +33,27 @@ async function start() {
     // GT-102: Listen for category filter changes
     const categoryFilter = document.getElementById('category-filter');
     categoryFilter.addEventListener('change', renderEquipmentList);
+}
+
+/**
+ * GT-107: Render department usage statistics.
+ * Retrieves dynamically calculated metrics from dataService
+ * and updates the statistics dashboard using secure DOM rendering.
+ */
+async function renderStats() {
+    const stats = await dataService.getStats();
+
+    // Display the total number of equipment items
+    document.getElementById('stat-total-items').textContent =
+        stats.totalItems;
+
+    // Display the percentage of currently loaned equipment
+    document.getElementById('stat-loaned-percentage').textContent =
+        `${stats.loanedPercentage}%`;
+
+    // Display the total number of overdue items
+    document.getElementById('stat-overdue-items').textContent =
+        stats.overdueItems;
 }
 
 /**
@@ -322,6 +346,9 @@ async function handleCheckout(event) {
         await renderEquipmentList();
         await renderActiveLoans();
 
+        // GT-107: Refresh department statistics after checkout
+        await renderStats();
+
     } catch (error) {
         console.error('Checkout failed:', error);
         alert('Unable to complete checkout. Please try again.');
@@ -357,6 +384,9 @@ async function handleReturn(loanId, returnButton) {
         // Refresh both panels without reloading the page
         await renderEquipmentList();
         await renderActiveLoans();
+
+        // GT-107: Refresh department statistics after return
+        await renderStats();
 
     } catch (error) {
         console.error('Return failed:', error);

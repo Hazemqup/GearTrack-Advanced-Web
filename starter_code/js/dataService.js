@@ -210,5 +210,39 @@ export const dataService = {
 
         // A loan is overdue only if its due date is before today
         return loan.dueDate < localDate;
+    },
+
+    /**
+     * GT-107: Calculate department usage statistics.
+     * @returns {Promise<Object>} Department equipment statistics.
+     */
+    async getStats() {
+        const equipment = await this.getEquipment();
+        const loans = await this.getLoans();
+
+        // Calculate the total number of equipment items
+        const totalItems = equipment.length;
+
+        // Calculate the number of loaned equipment items
+        const loanedItems = equipment.filter(
+            item => item.status === 'loaned'
+        ).length;
+
+        // Calculate utilisation percentage and prevent division by zero
+        const loanedPercentage = totalItems === 0
+            ? 0
+            : Math.round((loanedItems / totalItems) * 100);
+
+        // Reuse GT-105 overdue detection logic
+        const overdueItems = loans.filter(
+            loan => this.isOverdue(loan)
+        ).length;
+
+        // Return the calculated statistics
+        return {
+            totalItems,
+            loanedPercentage,
+            overdueItems
+        };
     }
 };
